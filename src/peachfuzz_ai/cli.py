@@ -5,6 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ._version import __version__
 from .backends import (
     BackendRunRequest,
     backend_matrix_json,
@@ -28,8 +29,52 @@ from .self_refine import SelfRefinementEngine
 from .targets import get_target, target_names
 
 
+class CliInputError(ValueError):
+    """Raised for invalid CLI inputs; reported as a clear message, exit code 2."""
+
+
+def positive_int(value: str) -> int:
+    """argparse type: an integer >= 1."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid integer: {value!r}") from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"must be >= 1, got {number}")
+    return number
+
+
+def check_corpus_paths(paths: list[str]) -> None:
+    """Reject corpus paths that do not exist instead of silently ignoring them."""
+    missing = [p for p in paths if not Path(p).exists()]
+    if missing:
+        raise CliInputError("corpus path(s) not found: " + ", ".join(missing))
+
+
+def check_sarif_output(args: argparse.Namespace) -> None:
+    sarif = getattr(args, "sarif", None)
+    if not sarif:
+        return
+    out = Path(sarif)
+    if out.is_dir():
+        raise CliInputError(f"--sarif path is a directory: {out}")
+    if out.exists() and not getattr(args, "force", False):
+        raise CliInputError(f"--sarif output already exists: {out} (use --force to overwrite)")
+
+
+def read_payload(path: str) -> bytes:
+    p = Path(path)
+    if not p.exists():
+        raise CliInputError(f"payload file not found: {p}")
+    if p.is_dir():
+        raise CliInputError(f"payload path is a directory: {p}")
+    return p.read_bytes()
+
+
 def run_deterministic(args: argparse.Namespace) -> int:
     target_name = validate_target_name(args.target)
+    check_corpus_paths(args.corpus)
+    check_sarif_output(args)
     corpus = load_corpus(args.corpus) if args.corpus else [b"{}", b'{"endpoint":"/v1/ask"}']
     backend = get_backend(args.backend)
     request = BackendRunRequest(
@@ -144,7 +189,7 @@ def _signature_from_args(args: argparse.Namespace, payload: bytes, target_name: 
 
 def run_minimize(args: argparse.Namespace) -> int:
     target_name = validate_target_name(args.target)
-    payload = Path(args.payload).read_bytes()
+    payload = read_payload(args.payload)
     signature = _signature_from_args(args, payload, target_name)
     minimizer = DeltaMinimizer(get_target(target_name), target_name)
     result, minimized = minimizer.minimize(
@@ -164,7 +209,7 @@ def run_minimize(args: argparse.Namespace) -> int:
 
 def run_reproduce(args: argparse.Namespace) -> int:
     target_name = validate_target_name(args.target)
-    payload = Path(args.payload).read_bytes()
+    payload = read_payload(args.payload)
     signature = _signature_from_args(args, payload, target_name)
     result = write_pytest_reproducer(
         ReproducerRequest(
@@ -258,11 +303,13 @@ def run_corpus_stats(args: argparse.Namespace) -> int:
 
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="peachfuzz", description="PeachFuzz AI defensive fuzzing harness")
+    parser.add_argument("--version", action="version", version=f"peachfuzz {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run deterministic fallback fuzzing")
     run.add_argument("--target", choices=target_names(), required=True)
-    run.add_argument("--runs", type=int, default=1000)
+    run.add_argument("--runs", type=positive_int, default=1000, help="iterations to run (>= 1)")
+    run.add_argument("--force", action="store_true", help="allow --sarif to overwrite an existing file")
     run.add_argument("--seed", type=int, default=1337)
     run.add_argument("--report-dir", default="reports")
     run.add_argument("--backend", choices=backend_names(), default="deterministic")
@@ -274,7 +321,8 @@ def make_parser() -> argparse.ArgumentParser:
 
     trace = sub.add_parser("peachtrace", help="run dependency-free trace-guided fuzzing")
     trace.add_argument("--target", choices=target_names(), required=True)
-    trace.add_argument("--runs", type=int, default=1000)
+    trace.add_argument("--runs", type=positive_int, default=1000, help="iterations to run (>= 1)")
+    trace.add_argument("--force", action="store_true", help="allow --sarif to overwrite an existing file")
     trace.add_argument("--seed", type=int, default=1337)
     trace.add_argument("--report-dir", default="reports")
     trace.add_argument("--fail-on-crash", action="store_true")
@@ -357,7 +405,15 @@ def make_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = make_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except CliInputError as exc:
+        print(f"peachfuzz: error: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        target = exc.filename or ""
+        print(f"peachfuzz: error: {exc.strerror or exc}{': ' + str(target) if target else ''}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

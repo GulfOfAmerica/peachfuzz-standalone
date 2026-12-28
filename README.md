@@ -191,3 +191,16 @@ PeachFuzz v0.4.6 adds exactly 100 individually named tests covering backend adap
 pytest -q tests/test_tool_matrix_100.py
 pytest -q
 ```
+
+## CLI validation and version
+
+```bash
+peachfuzz --version                                   # peachfuzz 0.5.0
+peachfuzz run --target json --runs 500 --sarif out.sarif
+peachfuzz run --target json --runs 500 --sarif out.sarif --force   # overwrite existing SARIF
+```
+
+- `--runs` must be at least 1.
+- Every corpus path passed to `run` or `peachtrace` must exist.
+- `--sarif` does not overwrite an existing file unless `--force` is given.
+- `minimize` and `reproduce` report missing payload files with a clear error instead of a traceback.

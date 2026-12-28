@@ -27,4 +27,4 @@ __all__ = [
     "write_pytest_reproducer",
     "write_sarif",
 ]
-__version__ = "0.4.6"
+from ._version import __version__ as __version__

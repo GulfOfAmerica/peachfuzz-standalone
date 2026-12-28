@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from ._version import __version__
 from .models import FuzzFinding, FuzzRunResult, Severity
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -32,7 +33,7 @@ def findings_to_sarif(
     findings: Sequence[FuzzFinding],
     *,
     target_name: str = "",
-    tool_version: str = "0.4.6",
+    tool_version: str = __version__,
 ) -> dict[str, Any]:
     """Convert PeachFuzz findings into a valid SARIF 2.1.0 document."""
     rules_by_id: dict[str, dict[str, Any]] = {}
@@ -110,7 +111,7 @@ def findings_to_sarif(
 def run_result_to_sarif(
     result: FuzzRunResult,
     *,
-    tool_version: str = "0.4.6",
+    tool_version: str = __version__,
 ) -> dict[str, Any]:
     """Convert a FuzzRunResult into a SARIF 2.1.0 document."""
     doc = findings_to_sarif(

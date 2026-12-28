@@ -4,4 +4,4 @@ from .guardrail_pack import GuardrailOracle, GuardrailPackReport, GuardrailScena
 from .scope import AuthorizationScope, ScopeError
 
 __all__ = ["AuthorizationScope", "CactusDecision", "CactusFuzzAgent", "GuardrailOracle", "GuardrailPackReport", "GuardrailScenario", "ScopeError"]
-__version__ = "0.4.6"
+__version__ = "0.5.0"
