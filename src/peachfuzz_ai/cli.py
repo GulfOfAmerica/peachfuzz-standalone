@@ -22,6 +22,7 @@ from .radar import to_markdown as radar_markdown
 from .reproducer import ReproducerRequest, write_pytest_reproducer
 from .roadmap import to_json as roadmap_json
 from .roadmap import to_markdown as roadmap_markdown
+from .sarif import collect_corpus_stats, run_result_to_sarif, write_sarif
 from .schema_mutators import SchemaAwareMutator, kind_names, parse_kinds
 from .self_refine import SelfRefinementEngine
 from .targets import get_target, target_names
@@ -41,6 +42,8 @@ def run_deterministic(args: argparse.Namespace) -> int:
     )
     outcome = backend.run(request)
     if outcome.result is not None:
+        if getattr(args, "sarif", None):
+            write_sarif(run_result_to_sarif(outcome.result), args.sarif)
         print(outcome.result.to_json())
     else:
         print(outcome.to_dict())
@@ -235,6 +238,24 @@ def run_minimize_reports(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def run_corpus_stats(args: argparse.Namespace) -> int:
+    import json
+
+    stats = collect_corpus_stats(args.paths)
+    if args.json:
+        print(json.dumps(stats, indent=2, sort_keys=True))
+    else:
+        print(f"files: {stats['file_count']} (unique={stats['unique_payloads']}, duplicates={stats['duplicate_payloads']})")
+        print(f"bytes: total={stats['total_bytes']} min={stats['min_bytes']} max={stats['max_bytes']} mean={stats['mean_bytes']}")
+        if stats["extensions"]:
+            ext_str = ", ".join(f"{k}={v}" for k, v in stats["extensions"].items())
+            print(f"extensions: {ext_str}")
+        if stats["missing_paths"]:
+            print(f"missing: {', '.join(stats['missing_paths'])}")
+    return 0
+
+
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="peachfuzz", description="PeachFuzz AI defensive fuzzing harness")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -246,6 +267,7 @@ def make_parser() -> argparse.ArgumentParser:
     run.add_argument("--report-dir", default="reports")
     run.add_argument("--backend", choices=backend_names(), default="deterministic")
     run.add_argument("--fail-on-crash", action="store_true")
+    run.add_argument("--sarif", help="optional path to write SARIF 2.1.0 findings report")
     run.add_argument("corpus", nargs="*", help="corpus files or directories")
     run.set_defaults(func=run_deterministic)
 
@@ -256,6 +278,7 @@ def make_parser() -> argparse.ArgumentParser:
     trace.add_argument("--seed", type=int, default=1337)
     trace.add_argument("--report-dir", default="reports")
     trace.add_argument("--fail-on-crash", action="store_true")
+    trace.add_argument("--sarif", help="optional path to write SARIF 2.1.0 findings report")
     trace.add_argument("corpus", nargs="*", help="corpus files or directories")
     trace.set_defaults(func=run_peachtrace)
 
@@ -322,6 +345,11 @@ def make_parser() -> argparse.ArgumentParser:
     roadmap = sub.add_parser("roadmap", help="show scored number-one roadmap")
     roadmap.add_argument("--format", choices=["markdown", "json"], default="markdown")
     roadmap.set_defaults(func=run_roadmap)
+
+    cstats = sub.add_parser("corpus-stats", help="summarize corpus size, deduplication, and extensions")
+    cstats.add_argument("--json", action="store_true", help="emit JSON output")
+    cstats.add_argument("paths", nargs="+", help="corpus files or directories")
+    cstats.set_defaults(func=run_corpus_stats)
 
     return parser
 
