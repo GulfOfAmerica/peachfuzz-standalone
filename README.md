@@ -195,7 +195,7 @@ pytest -q
 ## CLI validation and version
 
 ```bash
-peachfuzz --version                                   # peachfuzz 0.5.0
+peachfuzz --version                                   # peachfuzz 0.6.0
 peachfuzz run --target json --runs 500 --sarif out.sarif
 peachfuzz run --target json --runs 500 --sarif out.sarif --force   # overwrite existing SARIF
 ```
