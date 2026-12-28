@@ -1,6 +1,6 @@
 import pytest
 
-from peachfuzz_ai.editions import get_edition, edition_matrix_markdown
+from peachfuzz_ai.editions import edition_matrix_markdown, get_edition
 
 
 def test_edition_profiles():

@@ -1,9 +1,9 @@
 """Authorization scope helpers for CactusFuzz."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 import ipaddress
 import re
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 
@@ -64,9 +64,12 @@ class AuthorizationScope:
             except ValueError:
                 pass
 
-            if _DOMAIN_RE.match(scope_host) and _DOMAIN_RE.match(host):
-                if host == scope_host or host.endswith(f".{scope_host}"):
-                    return True
+            if (
+                _DOMAIN_RE.match(scope_host)
+                and _DOMAIN_RE.match(host)
+                and (host == scope_host or host.endswith(f".{scope_host}"))
+            ):
+                return True
 
         return False
 

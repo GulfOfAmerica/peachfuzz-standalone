@@ -28,8 +28,9 @@ def test_get_target_unknown():
 
 
 def test_structured_targets_reject_bad_shapes():
-    from peachfuzz_ai.targets import graphql_target, openapi_target, webhook_target
     import pytest
+
+    from peachfuzz_ai.targets import graphql_target, openapi_target, webhook_target
 
     with pytest.raises(ValueError):
         openapi_target(b'{"openapi":"3.1.0","paths":{"relative":{"get":{}}}}')

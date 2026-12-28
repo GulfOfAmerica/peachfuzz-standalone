@@ -5,17 +5,26 @@ import argparse
 import sys
 from pathlib import Path
 
+from .backends import (
+    BackendRunRequest,
+    backend_matrix_json,
+    backend_matrix_markdown,
+    backend_names,
+    get_backend,
+)
+from .editions import edition_matrix_markdown
 from .engine import load_corpus
 from .guardrails import validate_target_name
-from .targets import get_target, target_names
-from .backends import BackendRunRequest, backend_matrix_json, backend_matrix_markdown, backend_names, get_backend
-from .radar import to_json as radar_json, to_markdown as radar_markdown, strategic_thesis
-from .roadmap import to_json as roadmap_json, to_markdown as roadmap_markdown
-from .editions import edition_matrix_markdown
-from .self_refine import SelfRefinementEngine
-from .schema_mutators import SchemaAwareMutator, kind_names, parse_kinds
 from .minimizer import CrashSignature, DeltaMinimizer, MinimizeRequest, write_minimized_result
+from .radar import strategic_thesis
+from .radar import to_json as radar_json
+from .radar import to_markdown as radar_markdown
 from .reproducer import ReproducerRequest, write_pytest_reproducer
+from .roadmap import to_json as roadmap_json
+from .roadmap import to_markdown as roadmap_markdown
+from .schema_mutators import SchemaAwareMutator, kind_names, parse_kinds
+from .self_refine import SelfRefinementEngine
+from .targets import get_target, target_names
 
 
 def run_deterministic(args: argparse.Namespace) -> int:

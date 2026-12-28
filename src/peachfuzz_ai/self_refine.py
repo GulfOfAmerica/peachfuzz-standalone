@@ -5,10 +5,10 @@ proposals. It does not push to GitHub, merge PRs, or edit protected branches.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
-from pathlib import Path
 import json
 import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 from .personas import MYTHOS_GLASSWING, system_prompt

@@ -14,17 +14,16 @@ Design goals:
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from dataclasses import asdict, dataclass, field
 import json
-from pathlib import Path
 import random
 import sys
+from collections.abc import Callable, Iterable
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from types import FrameType
 from typing import Any
 
 from .models import FuzzFinding, FuzzRunResult, Severity, payload_digest, preview_payload
-
 
 TracePoint = tuple[str, str, int]
 
@@ -144,7 +143,7 @@ class PeachTraceEngine:
     def run_one(self, data: bytes, iteration: int) -> TraceRun:
         coverage: set[TracePoint] = set()
 
-        def tracer(frame: FrameType, event: str, arg: Any) -> Callable | None:  # noqa: ARG001
+        def tracer(frame: FrameType, event: str, arg: Any) -> Callable | None:
             if event not in {"line", "call"}:
                 return tracer
             module = frame.f_globals.get("__name__", "")

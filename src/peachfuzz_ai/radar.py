@@ -14,10 +14,10 @@ targets and product gaps PeachFuzz/CactusFuzz can own:
 """
 from __future__ import annotations
 
+import json
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import Enum
-import json
-from typing import Iterable
 
 
 class RadarCategory(str, Enum):

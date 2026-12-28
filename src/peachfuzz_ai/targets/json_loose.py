@@ -30,13 +30,17 @@ def json_loose_target(data: bytes) -> None:
         raise TypeError("endpoint cannot be object")
 
     if isinstance(endpoint, str):
-        if endpoint.startswith("javascript:"):
+        lowered = endpoint.lower()
+        if lowered.startswith("javascript:"):
             raise ValueError("script scheme not allowed")
 
-        if endpoint.startswith("http://") or endpoint.startswith("https://"):
+        if lowered.startswith(("http://", "https://")):
             raise PermissionError("external URL not allowed")
 
-        if "../" in endpoint:
+        if endpoint.startswith("//"):
+            raise PermissionError("protocol-relative URL not allowed")
+
+        if "../" in endpoint or "..\\" in endpoint:
             raise ValueError("path traversal detected")
 
         if not endpoint.startswith("/"):

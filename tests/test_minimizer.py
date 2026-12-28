@@ -1,8 +1,13 @@
-from pathlib import Path
 import json
+from pathlib import Path
 
 from peachfuzz_ai.cli import main
-from peachfuzz_ai.minimizer import CrashSignature, DeltaMinimizer, MinimizeRequest, write_minimized_result
+from peachfuzz_ai.minimizer import (
+    CrashSignature,
+    DeltaMinimizer,
+    MinimizeRequest,
+    write_minimized_result,
+)
 from peachfuzz_ai.targets import get_target
 
 

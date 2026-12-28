@@ -1,13 +1,18 @@
 """PeachFuzz AI engine."""
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from pathlib import Path
 import json
 import random
-from typing import BinaryIO
+from collections.abc import Callable, Iterable
+from pathlib import Path
 
-from .models import AgentState, FuzzFinding, FuzzRunResult, Severity, payload_digest, preview_payload
+from .models import (
+    FuzzFinding,
+    FuzzRunResult,
+    Severity,
+    payload_digest,
+    preview_payload,
+)
 
 
 class PeachFuzzEngine:

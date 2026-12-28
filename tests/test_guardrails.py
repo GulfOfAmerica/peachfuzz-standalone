@@ -1,6 +1,10 @@
 import pytest
 
-from peachfuzz_ai.guardrails import classify_finding_text, validate_local_only_url, validate_target_name
+from peachfuzz_ai.guardrails import (
+    classify_finding_text,
+    validate_local_only_url,
+    validate_target_name,
+)
 
 
 def test_validate_target_name():

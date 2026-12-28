@@ -1,3 +1,6 @@
+"""Structured JSON mutator for loose-target fuzzing."""
+from __future__ import annotations
+
 import json
 import random
 import string
@@ -15,56 +18,62 @@ ATTACK_PAYLOADS = [
     {"endpoint": {"deep": "object"}},
 ]
 
-def rand_str(length=8):
-    return ''.join(random.choices(string.ascii_letters + string.digits + "/._-", k=length))
+
+def rand_str(length: int = 8, rng: random.Random | None = None) -> str:
+    chooser = rng or random
+    return "".join(chooser.choices(string.ascii_letters + string.digits + "/._-", k=length))
 
 
-def deep_nest(depth=10):
-    root = {"endpoint": "/v1/workflows"}
-    cur = root
+def deep_nest(depth: int = 10) -> dict[str, object]:
+    root: dict[str, object] = {"endpoint": "/v1/workflows"}
+    cur: dict[str, object] = root
     for i in range(depth):
-        cur["body"] = {"level": i}
-        cur = cur["body"]
+        child: dict[str, object] = {"level": i}
+        cur["body"] = child
+        cur = child
     return root
 
 
-def mutate_json(payload: str) -> str:
+def mutate_json(payload: str, rng: random.Random | None = None) -> str:
+    chooser = rng or random
     try:
         data = json.loads(payload)
-    except:
-        data = {"endpoint": payload[:32] or "/v1/workflows"}
+    except (json.JSONDecodeError, TypeError):
+        data = {"endpoint": (payload[:32] if isinstance(payload, str) else "") or "/v1/workflows"}
 
-    roll = random.random()
+    roll = chooser.random()
 
-    # 🔥 inject attack payloads
+    # Inject known boundary/attack payloads
     if roll < 0.25:
-        return json.dumps(random.choice(ATTACK_PAYLOADS))
+        return json.dumps(chooser.choice(ATTACK_PAYLOADS))
 
-    # 🔥 deep nesting (parser stress)
+    # Deep nesting (parser stress)
     if roll < 0.45:
-        return json.dumps(deep_nest(random.randint(5, 20)))
+        return json.dumps(deep_nest(chooser.randint(5, 20)))
 
-    # 🔥 structured mutation
+    # Structured mutation
     if isinstance(data, dict):
-        data[rand_str()] = rand_str()
+        data[rand_str(rng=chooser)] = rand_str(rng=chooser)
 
         if "endpoint" in data:
-            data["endpoint"] = random.choice([
-                rand_str(),
-                "",
-                None,
-                123,
-                True,
-                ["bad"],
-                {"bad": "shape"}
-            ])
+            data["endpoint"] = chooser.choice(
+                [
+                    rand_str(rng=chooser),
+                    "",
+                    None,
+                    123,
+                    True,
+                    ["bad"],
+                    {"bad": "shape"},
+                ]
+            )
 
         for k in list(data.keys()):
-            if random.random() < 0.2:
-                data[k] = random.choice([rand_str(), None, 0, [], {}, True])
+            if chooser.random() < 0.2:
+                data[k] = chooser.choice([rand_str(rng=chooser), None, 0, [], {}, True])
 
     elif isinstance(data, list):
-        data.append(random.choice([rand_str(), None, 0, {}, []]))
+        data.append(chooser.choice([rand_str(rng=chooser), None, 0, {}, []]))
 
     else:
         data = {"endpoint": data}

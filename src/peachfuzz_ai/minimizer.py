@@ -6,9 +6,9 @@ the expected exception signature.
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-import json
 from pathlib import Path
 from typing import Any
 
@@ -25,9 +25,7 @@ class CrashSignature:
     def matches(self, exc: BaseException) -> bool:
         if type(exc).__name__ != self.exception_type:
             return False
-        if self.message_substring and self.message_substring not in str(exc):
-            return False
-        return True
+        return not (self.message_substring and self.message_substring not in str(exc))
 
     def to_dict(self) -> dict[str, str]:
         return asdict(self)

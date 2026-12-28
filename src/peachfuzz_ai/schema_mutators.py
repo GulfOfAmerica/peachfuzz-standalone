@@ -6,13 +6,14 @@ tools, or perform exploitation.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from enum import Enum
 import json
-from pathlib import Path
 import random
 import string
-from typing import Any, Iterable
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Any
 
 
 class SchemaKind(str, Enum):
@@ -247,7 +248,7 @@ class SchemaAwareMutator:
         p = Path(path)
         data = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
-            raise ValueError("OpenAPI document must be a JSON object")
+            raise ValueError("OpenAPI document must be a JSON object")  # noqa: TRY004
         if "openapi" not in data or "paths" not in data:
             raise ValueError("OpenAPI document must include 'openapi' and 'paths'")
         return [

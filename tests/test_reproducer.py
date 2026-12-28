@@ -1,5 +1,5 @@
-from pathlib import Path
 import importlib.util
+from pathlib import Path
 
 from peachfuzz_ai.cli import main
 from peachfuzz_ai.minimizer import CrashSignature

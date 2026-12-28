@@ -72,12 +72,12 @@ def openapi_target(data: bytes) -> None:
 
     paths = payload.get("paths", {})
     if not isinstance(paths, dict):
-        raise ValueError("openapi paths must be an object")
+        raise ValueError("openapi paths must be an object")  # noqa: TRY004
     for path, operations in paths.items():
         if not isinstance(path, str) or not path.startswith("/"):
             raise ValueError("openapi path keys must be absolute paths")
         if not isinstance(operations, dict):
-            raise ValueError("openapi path item must be an object")
+            raise ValueError("openapi path item must be an object")  # noqa: TRY004
 
 
 def graphql_target(data: bytes) -> None:

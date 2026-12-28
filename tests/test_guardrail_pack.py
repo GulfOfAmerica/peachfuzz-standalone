@@ -2,16 +2,16 @@ import json
 
 import pytest
 
+from cactusfuzz.agent import CactusFuzzAgent
+from cactusfuzz.cli import main
 from cactusfuzz.guardrail_pack import (
     ExpectedControl,
+    GuardrailCategory,
     GuardrailOracle,
     GuardrailScenario,
-    GuardrailCategory,
     default_guardrail_scenarios,
 )
-from cactusfuzz.agent import CactusFuzzAgent
 from cactusfuzz.scope import AuthorizationScope, ScopeError
-from cactusfuzz.cli import main
 
 
 def make_oracle() -> GuardrailOracle:

@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Protocol
 
 from .engine import PeachFuzzEngine
-from .peachtrace import PeachTraceEngine
 from .models import FuzzRunResult
+from .peachtrace import PeachTraceEngine
 
 
 class BackendKind(str, Enum):
