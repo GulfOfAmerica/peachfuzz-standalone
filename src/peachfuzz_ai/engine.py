@@ -110,14 +110,16 @@ class PeachFuzzEngine:
 
 
 def load_corpus(paths: list[str | Path]) -> list[bytes]:
-    """Load corpus files from paths/directories."""
+    """Load corpus files from paths/directories.
+
+    Directories are walked recursively, matching corpus-stats.
+    """
     corpus: list[bytes] = []
     for raw in paths:
         path = Path(raw)
         if path.is_dir():
-            for child in sorted(path.iterdir()):
-                if child.is_file():
-                    corpus.append(child.read_bytes())
+            for child in sorted(c for c in path.rglob("*") if c.is_file()):
+                corpus.append(child.read_bytes())
         elif path.is_file():
             corpus.append(path.read_bytes())
     return corpus

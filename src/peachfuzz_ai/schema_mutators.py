@@ -246,7 +246,7 @@ class SchemaAwareMutator:
         YAML to JSON before importing, or add a safe YAML parser in a later PR.
         """
         p = Path(path)
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
         if not isinstance(data, dict):
             raise ValueError("OpenAPI document must be a JSON object")  # noqa: TRY004
         if "openapi" not in data or "paths" not in data:

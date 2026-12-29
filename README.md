@@ -204,3 +204,17 @@ peachfuzz run --target json --runs 500 --sarif out.sarif --force   # overwrite e
 - Every corpus path passed to `run` or `peachtrace` must exist.
 - `--sarif` does not overwrite an existing file unless `--force` is given.
 - `minimize` and `reproduce` report missing payload files with a clear error instead of a traceback.
+
+## Round 4 CLI behavior
+
+```bash
+peachfuzz run --target openapi --runs 250 corpus/generated/schema   # includes nested kind subdirectories
+peachfuzz schemas --import-openapi api.json --output corpus/generated/schema   # BOM-prefixed JSON is accepted
+cactusfuzz --version                                  # cactusfuzz 0.6.0
+```
+
+- Corpus directories are read recursively, the same way `corpus-stats` counts them.
+- Corpus paths that exist but contain no files are an error (exit 2).
+- `schemas --count` must be at least 1.
+- Invalid OpenAPI imports, malformed crash metadata, and payloads that do not crash the target produce a one-line error instead of a traceback.
+- `cactusfuzz` reports out-of-scope targets and unwritable `--output` paths with a one-line error (exit 2).

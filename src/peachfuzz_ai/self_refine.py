@@ -64,14 +64,14 @@ class SelfRefinementEngine:
         if crash_dir.exists():
             for path in sorted(crash_dir.glob("*.json")):
                 try:
-                    findings.append(json.loads(path.read_text(encoding="utf-8")))
+                    findings.append(json.loads(path.read_text(encoding="utf-8-sig")))
                 except (OSError, json.JSONDecodeError):
                     continue
 
         # Also support summary files emitted by the deterministic runner.
         for path in sorted(self.report_dir.glob("*-summary.json")):
             try:
-                summary = json.loads(path.read_text(encoding="utf-8"))
+                summary = json.loads(path.read_text(encoding="utf-8-sig"))
             except (OSError, json.JSONDecodeError):
                 continue
             for finding in summary.get("crashes", []):

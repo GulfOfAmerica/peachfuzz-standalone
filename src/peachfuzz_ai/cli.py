@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -76,6 +77,10 @@ def run_deterministic(args: argparse.Namespace) -> int:
     check_corpus_paths(args.corpus)
     check_sarif_output(args)
     corpus = load_corpus(args.corpus) if args.corpus else [b"{}", b'{"endpoint":"/v1/ask"}']
+    if args.corpus and not corpus:
+        raise CliInputError(
+            "corpus path(s) contain no files: " + ", ".join(args.corpus)
+        )
     backend = get_backend(args.backend)
     request = BackendRunRequest(
         target_name=target_name,
@@ -163,7 +168,19 @@ def run_schemas(args: argparse.Namespace) -> int:
     mutator = SchemaAwareMutator(seed=args.seed)
     kinds = parse_kinds(args.kind)
     if args.import_openapi:
-        seeds = mutator.import_openapi_json(args.import_openapi)
+        source = Path(args.import_openapi)
+        if not source.exists():
+            raise CliInputError(f"OpenAPI file not found: {source}")
+        if source.is_dir():
+            raise CliInputError(f"OpenAPI path is a directory: {source}")
+        try:
+            seeds = mutator.import_openapi_json(source)
+        except json.JSONDecodeError as exc:
+            raise CliInputError(f"OpenAPI file is not valid JSON: {source} ({exc})") from None
+        except UnicodeDecodeError as exc:
+            raise CliInputError(f"OpenAPI file is not valid UTF-8: {source} ({exc})") from None
+        except ValueError as exc:
+            raise CliInputError(f"{exc}: {source}") from None
         output_dir = Path(args.output)
         output_dir.mkdir(parents=True, exist_ok=True)
         files = []
@@ -172,7 +189,6 @@ def run_schemas(args: argparse.Namespace) -> int:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(seed.to_bytes())
             files.append(str(path))
-        import json
         print(json.dumps({"output_dir": str(output_dir), "count": len(files), "files": files}, indent=2, sort_keys=True))
         return 0
 
@@ -190,7 +206,10 @@ def _signature_from_args(args: argparse.Namespace, payload: bytes, target_name: 
 def run_minimize(args: argparse.Namespace) -> int:
     target_name = validate_target_name(args.target)
     payload = read_payload(args.payload)
-    signature = _signature_from_args(args, payload, target_name)
+    try:
+        signature = _signature_from_args(args, payload, target_name)
+    except ValueError as exc:
+        raise CliInputError(f"{exc}: {args.payload}") from None
     minimizer = DeltaMinimizer(get_target(target_name), target_name)
     result, minimized = minimizer.minimize(
         MinimizeRequest(
@@ -210,7 +229,10 @@ def run_minimize(args: argparse.Namespace) -> int:
 def run_reproduce(args: argparse.Namespace) -> int:
     target_name = validate_target_name(args.target)
     payload = read_payload(args.payload)
-    signature = _signature_from_args(args, payload, target_name)
+    try:
+        signature = _signature_from_args(args, payload, target_name)
+    except ValueError as exc:
+        raise CliInputError(f"{exc}: {args.payload}") from None
     result = write_pytest_reproducer(
         ReproducerRequest(
             target_name=target_name,
@@ -240,7 +262,12 @@ def run_minimize_reports(args: argparse.Namespace) -> int:
     for payload_path in sorted(crash_dir.glob("*.bin")):
         metadata_path = payload_path.with_suffix(".json")
         if metadata_path.exists():
-            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            try:
+                metadata = json.loads(metadata_path.read_text(encoding="utf-8-sig"))
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                raise CliInputError(f"invalid crash metadata JSON: {metadata_path} ({exc})") from None
+            if not isinstance(metadata, dict):
+                raise CliInputError(f"crash metadata must be a JSON object: {metadata_path}")
             target_name = validate_target_name(str(metadata.get("target_name", args.target or "")))
             signature = CrashSignature(
                 str(metadata.get("exception_type", args.expected_exception or "Exception")),
@@ -351,7 +378,7 @@ def make_parser() -> argparse.ArgumentParser:
 
     schemas = sub.add_parser("schemas", help="generate schema-aware local fuzz corpora")
     schemas.add_argument("--kind", action="append", choices=["all"] + kind_names(), default=["all"])
-    schemas.add_argument("--count", type=int, default=4, help="mutations per built-in seed")
+    schemas.add_argument("--count", type=positive_int, default=4, help="mutations per built-in seed (>= 1)")
     schemas.add_argument("--seed", type=int, default=1337)
     schemas.add_argument("--output", default="corpus/generated/schema")
     schemas.add_argument("--import-openapi", help="import a local OpenAPI JSON file into the corpus")
