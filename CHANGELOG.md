@@ -6,8 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Added
-- `cactusfuzz --version`, reporting `cactusfuzz 0.6.0`.
+- `cactusfuzz --version`, reporting `cactusfuzz 0.7.0`.
 - `tests/test_round4.py` covering nested corpus loading, empty corpus directories, BOM-prefixed OpenAPI imports and crash metadata, invalid OpenAPI/metadata input, `schemas --count` validation, non-crashing payloads passed to `minimize`/`reproduce`, and CactusFuzz version and error reporting.
 
 ### Fixed

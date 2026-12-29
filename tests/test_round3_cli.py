@@ -13,10 +13,10 @@ from peachfuzz_ai._version import __version__
 from peachfuzz_ai.sarif import findings_to_sarif
 
 
-def test_versions_match_release_v060():
-    assert __version__ == "0.6.0"
-    assert peachfuzz_ai.__version__ == "0.6.0"
-    assert cactusfuzz.__version__ == "0.6.0"
+def test_versions_match_release_v070():
+    assert __version__ == "0.7.0"
+    assert peachfuzz_ai.__version__ == "0.7.0"
+    assert cactusfuzz.__version__ == "0.7.0"
 
 
 def test_pyproject_version_matches():
@@ -28,7 +28,7 @@ def test_cli_version_flag(capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main(["--version"])
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "peachfuzz 0.6.0"
+    assert capsys.readouterr().out.strip() == "peachfuzz 0.7.0"
 
 
 def test_sarif_tool_version_matches_package():

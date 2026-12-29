@@ -195,7 +195,7 @@ pytest -q
 ## CLI validation and version
 
 ```bash
-peachfuzz --version                                   # peachfuzz 0.6.0
+peachfuzz --version                                   # peachfuzz 0.7.0
 peachfuzz run --target json --runs 500 --sarif out.sarif
 peachfuzz run --target json --runs 500 --sarif out.sarif --force   # overwrite existing SARIF
 ```
@@ -210,7 +210,7 @@ peachfuzz run --target json --runs 500 --sarif out.sarif --force   # overwrite e
 ```bash
 peachfuzz run --target openapi --runs 250 corpus/generated/schema   # includes nested kind subdirectories
 peachfuzz schemas --import-openapi api.json --output corpus/generated/schema   # BOM-prefixed JSON is accepted
-cactusfuzz --version                                  # cactusfuzz 0.6.0
+cactusfuzz --version                                  # cactusfuzz 0.7.0
 ```
 
 - Corpus directories are read recursively, the same way `corpus-stats` counts them.
